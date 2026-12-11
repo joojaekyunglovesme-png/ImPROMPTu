@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Impromptu: speaking trainer</title>
+<meta name="claude:search" content="Impromptu is an impromptu speaking trainer. Load your own topics, get a random pick, a prep timer, a speech timer with live transcription, and an AI coach that scores the speech from 1 to 100. It has history, streaks and challenge modes, in a bold mobile-first look similar to a Toastmasters table topics app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#17161a;--mu:#6b6975;--ac:#5b3df5;--ac2:#ede9ff;--bd:#e4e1da;--ok:#1f9d63;--am:#e59a0b;--rd:#d93a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111015;--card:#1b1a21;--tx:#f3f2f7;--mu:#9d9aa8;--ac:#8b74ff;--ac2:#2a2447;--bd:#2c2a35}}
+:root[data-theme="dark"]{--bg:#111015;--card:#1b1a21;--tx:#f3f2f7;--mu:#9d9aa8;--ac:#8b74ff;--ac2:#2a2447;--bd:#2c2a35}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{overflow-x:hidden}main{max-width:680px;margin:0 auto;padding:12px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:28px;letter-spacing:-.03em;margin:8px 0;font-weight:900}h1 b{color:var(--ac)}h2{font-size:22px;margin:4px 0 12px;letter-spacing:-.02em}
+.nav button{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600;margin-left:6px}
+.step{display:flex;gap:6px;margin:6px 0 18px}.step div{flex:1;text-align:center;font-size:11px;color:var(--mu);font-weight:600}.step i{display:block;height:6px;border-radius:3px;background:var(--bd);margin-bottom:4px;transition:.3s}.step .on i{background:var(--ac)}.step .on{color:var(--tx)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.scr{display:none;animation:in .35s}.scr.on{display:block}@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+button{font:inherit;cursor:pointer}.b{background:var(--ac);color:#fff;border:0;border-radius:14px;min-height:48px;padding:0 20px;font-weight:700}.b.big{width:100%;min-height:60px;font-size:19px}
+.g{background:var(--ac2);color:var(--ac);border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:700}.d{background:transparent;color:var(--rd);border:1px solid var(--rd);border-radius:14px;min-height:44px;padding:0 16px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+textarea,input,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;min-height:44px}textarea{resize:vertical;min-height:110px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.row>*{flex:1 1 auto}.row input{flex:2}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--ac2);border-radius:999px;padding:4px 4px 4px 12px;margin:3px 3px 3px 0;max-width:100%}.chip span{overflow:hidden;text-overflow:ellipsis}.chip button{background:none;border:0;color:var(--mu);min-width:44px;min-height:44px;margin:-8px 0;font-size:18px}
+.mu{color:var(--mu);font-size:14px}.pill{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600}.pill.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.topic{font-size:clamp(28px,8vw,46px);font-weight:900;line-height:1.1;text-align:center;letter-spacing:-.03em;padding:36px 8px;min-height:190px;display:flex;align-items:center;justify-content:center}.pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.8);opacity:.3}60%{transform:scale(1.07)}100%{transform:none;opacity:1}}.shuf{color:var(--mu)}
+.ringw{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto}.ringw svg{width:100%;height:100%;transform:rotate(-90deg)}.ringw circle{fill:none;stroke-width:12;stroke-linecap:round}
+.time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(44px,15vw,68px);font-weight:900;font-variant-numeric:tabular-nums}.time small{font-size:13px;font-weight:600;color:var(--mu)}
+.bar{height:10px;background:var(--bd);border-radius:5px;position:relative;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:5px;transition:width .6s}.pace i{transition:width .3s}.mk{position:absolute;top:0;bottom:0;width:2px;background:var(--bg)}
+.cd{font-size:110px;font-weight:900;text-align:center;color:var(--ac)}.flash{animation:fl .8s}@keyframes fl{50%{background:var(--ac2)}}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}.sg b{display:block;font-size:26px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px 14px;margin:8px 0}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details li{margin:6px 0}
+.hl{background:var(--ac2);border-left:4px solid var(--ac);border-radius:12px;padding:12px 14px;margin:10px 0;white-space:pre-wrap}
+.dial{width:200px;height:200px;margin:0 auto;position:relative}.dial svg{transform:rotate(-90deg)}.dial circle{fill:none;stroke-width:14;stroke-linecap:round}.dial circle+circle{transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)}.dial b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900}
+.cat{margin:10px 0}.cat div:first-child{display:flex;justify-content:space-between;font-size:14px;font-weight:600}.cat .bar i{transition:width 1.2s}
+label.t{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}label.t input{width:24px;height:24px;min-height:0}.f{margin:10px 0}.f>span{display:block;font-size:13px;font-weight:700;color:var(--mu);margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(100px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;transition:.3s;z-index:9;max-width:90vw;font-weight:600}#toast.on{transform:translateX(-50%)}
+.rec{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rd);margin-right:6px;animation:fl .9s infinite}.err{color:var(--rd);font-weight:600}
+</style></head><body><main>
+<header><h1>Im<b>prompt</b>u</h1><div class="nav"><button id="nh" aria-label="History and progress">History</button><button id="ns" aria-label="Settings">Settings</button></div></header>
+<div class="step" id="step" aria-label="Progress"></div>
+
+<section class="scr" id="s1"><h2>1. Your topics</h2><div class="card">
+<textarea id="bulk" placeholder="Paste or type topics, one per line" aria-label="Topics, one per line"></textarea>
+<div class="row"><button class="g" id="addb">Add pasted topics</button><button class="g" id="samp">Load sample topics</button></div>
+<div class="row"><input id="one" placeholder="Add a single topic" aria-label="Single topic"><button class="b" id="add1">Add</button></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><b id="cnt">0 topics</b><span class="mu" id="usedc"></span></div><div id="chips"></div><div class="mu" id="empty">No topics yet. Paste a list or load the samples.</div>
+<div class="row"><button class="d" id="clr">Clear all</button><button class="g" id="rst">Reset used topics</button></div>
+<label class="t">Don’t repeat topics until all are used<input type="checkbox" id="norep"></label></div>
+<div class="card"><b>Challenge mode</b><div class="row" id="modes"></div><div class="mu" id="modet"></div></div>
+<button class="b big" id="go">Continue to topic pick</button></section>
+
+<section class="scr" id="s2"><h2>2. Your topic</h2><div class="card"><div class="topic" id="tp" aria-live="polite">Ready?</div></div>
+<button class="b big" id="pk">Pick my topic</button>
+<div class="row"><button class="g" id="rr">Re-roll</button><button class="b" id="acc" disabled>Accept &amp; start prep</button></div><div class="mu" id="rrn"></div></section>
+
+<section class="scr" id="s3"><h2>3. Prep</h2><div class="card" style="text-align:center"><b id="ptopic"></b>
+<div class="ringw"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" stroke="var(--bd)"/><circle id="pr" cx="100" cy="100" r="90" stroke="var(--ac)" stroke-dasharray="565.5" stroke-dashoffset="0"/></svg><div class="time"><span id="pt" role="timer">0:00</span><small id="pstate">prep time</small></div></div>
+<div class="row"><button class="g" id="pp">Pause</button><button class="g" id="p1">+1 min</button><button class="b" id="psk">Skip to speech</button></div><div class="row" id="ppre"></div></div>
+<div class="card"><b>Notes</b><textarea id="notes" placeholder="Outline your hook, 2 to 3 points, and closing line" aria-label="Prep notes"></textarea>
+<div class="row"><button class="g" id="tipb">Prep coach tips</button><button class="g" id="resb">Research helper</button></div>
+<div class="hl" id="tips" hidden></div><div class="hl" id="res" hidden></div></div></section>
+
+<section class="scr" id="s4"><h2>4. Speak</h2><div class="card" style="text-align:center"><b id="stopic"></b>
+<div id="spre"><div class="row" id="sprs"></div><button class="b big" id="sst">Start (3-2-1)</button><div class="mu" id="micn" style="margin-top:8px"></div></div>
+<div id="cd" class="cd" hidden></div>
+<div id="srun" hidden><div class="time" style="position:static;font-size:clamp(56px,20vw,96px)" id="st" role="timer">0:00</div><div class="mu" id="sover"></div>
+<div class="bar pace" style="margin:10px 0"><i id="pace" style="width:0"></i><div class="mk" style="left:33.3%"></div><div class="mk" style="left:66.6%"></div></div>
+<div class="sg"><div><b id="wc">0</b><span class="mu">words</span></div><div><b id="wpm">0</b><span class="mu">words/min</span></div></div>
+<div class="row"><button class="g" id="sp">Pause</button><button class="b" id="sfin">Finish</button><button class="d" id="srs">Restart</button></div></div></div>
+<details id="snotes"><summary>My prep notes</summary><div class="hl" id="sn"></div></details>
+<div class="card"><b><span id="recd"></span>Transcript</b> <span class="mu" id="recs"></span><textarea id="tr" placeholder="Live transcript appears here. You can also type or paste what you said." aria-label="Transcript"></textarea></div></section>
+
+<section class="scr" id="s5"><h2>5. Feedback</h2><div class="card"><b>Your transcript</b> <span class="mu">(edit before submitting)</span><textarea id="tr2" aria-label="Transcript to submit"></textarea><div class="mu" id="stats"></div><button class="b big" id="fb" style="margin-top:12px">Get my feedback</button><div class="err" id="ferr"></div></div>
+<div id="rep"></div><div class="row" id="acts" hidden><button class="b" id="again">Practice again (new topic)</button><button class="g" id="same">Same topic, try again</button><button class="g" id="cp">Copy report</button><button class="g" id="svh">Save to history</button></div></section>
+
+<section class="scr" id="h"><h2>History &amp; progress</h2><div class="card"><div class="sg"><div><b id="hs">0</b><span class="mu">sessions</span></div><div><b id="hk">0</b><span class="mu">day streak</span></div></div></div><div class="card" id="chart"></div><div class="card"><b>Average by category</b><div id="avgs"></div></div><div class="card"><b>Sessions</b><div id="hl"></div><button class="d" id="hclr">Clear all history</button></div><button class="g" id="hb">Back</button></section>
+
+<section class="scr" id="t"><h2>Settings</h2><div class="card" id="sets">
+<div class="f"><span>Default prep length</span><div class="row"><input type="number" min="0" id="prm" aria-label="Prep minutes" placeholder="min"><input type="number" min="0" max="59" id="prs" aria-label="Prep seconds" placeholder="sec"></div></div>
+<div class="f"><span>Default speech length</span><div class="row"><input type="number" min="0" id="spm" aria-label="Speech minutes" placeholder="min"><input type="number" min="0" max="59" id="sps" aria-label="Speech seconds" placeholder="sec"></div></div>
+<label class="t">Sound<input type="checkbox" data-k="sound"></label><label class="t">Vibration<input type="checkbox" data-k="vib"></label><label class="t">Hide notes during speech<input type="checkbox" data-k="hide"></label><label class="t">Research helper<input type="checkbox" data-k="res"></label><label class="t">No-repeat topics<input type="checkbox" data-k="norep"></label>
+<div class="f"><span>Re-rolls allowed per round</span><input type="number" min="0" max="99" data-k="rr"></div>
+<div class="f"><span>Coaching strictness</span><select data-k="strict"><option>Gentle</option><option>Balanced</option><option>Brutal</option></select></div>
+<div class="f"><span>Speaker level</span><select data-k="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+<div class="f"><span>Speech style</span><select data-k="style"><option>Teacher explaining</option><option>Persuasive</option><option>Informative</option><option>Storytelling</option><option>Debate</option></select></div></div><button class="b" id="tb">Done</button></section>
+</main><div id="toast" role="status"></div>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const D={pre:120,spe:180,sound:1,vib:1,hide:0,res:1,rr:2,norep:1,strict:"Balanced",level:"Intermediate",style:"Informative"};
+let S={topics:[],used:[],set:{...D},hist:[]},R={},cur={topic:"",notes:"",rr:0},mode="classic",last=1,pT=null,sT=null,rec=null,recOn=false,lock=null,report=null,saved=false;
+function ld(){try{const j=JSON.parse(localStorage.getItem("imp")||"{}");S={topics:j.topics||[],used:j.used||[],hist:j.hist||[],set:{...D,...(j.set||{})}}}catch(e){}}
+function sv(){try{localStorage.setItem("imp",JSON.stringify(S))}catch(e){}}
+function msg(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+function conf(b,fn){if(b.dataset.c){clearTimeout(b._t);delete b.dataset.c;b.textContent=b.dataset.o;fn();return}b.dataset.o=b.textContent;b.dataset.c=1;b.textContent="Tap again to confirm";b._t=setTimeout(()=>{delete b.dataset.c;b.textContent=b.dataset.o},3000)}
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},words=t=>(t.trim().match(/\S+/g)||[]).length;
+function Timer(sec,tick,done){let total=sec*1000,end=Date.now()+total,left=total,paused=false,fired=false;const id=setInterval(f,200);function f(){if(paused)return;left=end-Date.now();tick(left,total);if(done&&left<=0&&!fired){fired=true;done()}}f();
+return{pause(){left=end-Date.now();paused=true},resume(){end=Date.now()+left;paused=false},add(ms){total+=ms;end+=ms;left+=ms},stop(){clearInterval(id)},left(){return paused?left:end-Date.now()},total(){return total},paused(){return paused}}}
+function beep(n=1){if(S.set.vib&&navigator.vibrate)try{navigator.vibrate(n>1?[200,100,200]:300)}catch(e){}if(!S.set.sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.08;o.start(c.currentTime+i*.25);o.stop(c.currentTime+i*.25+.15)}}catch(e){}}
+async function wl(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request("screen");else if(lock){lock.release();lock=null}}catch(e){}}
+const ST=["Topics","Pick","Prep","Speak","Feedback"];$("step").innerHTML=ST.map((s,i)=>`<div id="st${i+1}"><i></i>${s}</div>`).join("");
+function show(n){if(!["h","t"].includes(String(n)))last=n;document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id=="s"+n||e.id==n));for(let i=1;i<=5;i++)$("st"+i).classList.toggle("on",i<=last);window.scrollTo(0,0)}
+function cfg(){const o={pre:S.set.pre,spe:S.set.spe,hide:S.set.hide};if(mode=="lightning"){o.pre=30;o.spe=60}if(mode=="deep"){o.pre=600;o.spe=300}if(mode=="nonotes")o.hide=1;return o}
+const MODES={classic:["Classic","Your settings"],lightning:["Lightning","30s prep, 1 min speech"],deep:["Deep Dive","10 min prep, 5 min speech"],nonotes:["No Notes","Notes hidden while you speak"]};
+function rModes(){$("modes").innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="pill ${k==mode?"on":""}" data-m="${k}">${v[0]}</button>`).join("");$("modet").textContent=MODES[mode][1]}
+$("modes").onclick=e=>{const m=e.target.dataset.m;if(m){mode=m;rModes()}};
+async function getSample(){return async p=>{const r=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:p})});if(!r.ok)throw new Error("ai");return await r.json()}}
+/* topics */
+function addT(a){let n=0;a.map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!S.topics.some(t=>t.toLowerCase()==x.toLowerCase())){S.topics.push(x);n++}});sv();rT();return n}
+function rT(){$("cnt").textContent=S.topics.length+(S.topics.length==1?" topic":" topics");$("empty").hidden=S.topics.length>0;$("usedc").textContent=S.used.length?S.used.length+" used":"";$("norep").checked=!!S.set.norep;
+$("chips").innerHTML=S.topics.map((t,i)=>`<span class="chip"><span>${esc(t)}</span><button data-i="${i}" aria-label="Remove ${esc(t)}">✕</button></span>`).join("")}
+$("chips").onclick=e=>{const i=e.target.dataset.i;if(i!=null){S.topics.splice(i,1);sv();rT()}};
+$("addb").onclick=()=>{const n=addT($("bulk").value.split("\n"));$("bulk").value="";msg(n?n+" added":"Nothing new to add (blank or duplicate)")};
+$("add1").onclick=()=>{const v=$("one").value;if(!v.trim())return msg("Type a topic first");msg(addT([v])?"Added":"Already in your list");$("one").value=""};
+$("one").onkeydown=e=>{if(e.key=="Enter")$("add1").click()};
+$("samp").onclick=()=>{const n=addT(["Why sleep matters","Explain inflation to a 10 year old","Should school start later?","The best advice I ever got","Why failure is useful","Is remote work here to stay?","Describe your ideal city","What makes a good leader?","Should everyone learn to code?","The most underrated skill","Why do we dream?","A tradition worth keeping","Is social media making us lonelier?","How to make a great first impression","What would you change about education?","Why public libraries matter","The case for boredom","Should voting be mandatory?","Teach us how to cook one dish","What does success mean to you?"]);msg(n+" sample topics added")};
+$("clr").onclick=e=>conf(e.target,()=>{S.topics=[];S.used=[];sv();rT()});$("rst").onclick=()=>{S.used=[];sv();rT();msg("Used topics reset")};$("norep").onchange=e=>{S.set.norep=e.target.checked?1:0;sv()};
+$("go").onclick=()=>{if(!S.topics.length)return msg("Add at least one topic first");cur={topic:"",notes:"",rr:0};R=cfg();$("tp").textContent="Ready?";$("tp").className="topic";$("acc").disabled=true;rrU();show(2)};
+/* pick */
+function rrU(){const l=S.set.rr-cur.rr;$("rr").disabled=!cur.topic||l<=0;$("rrn").textContent=S.set.rr?(l>0?l+" re-roll"+(l>1?"s":"")+" left":"No re-rolls left"):"Re-rolls are off"}
+let shuf=null;
+function pick(re){if(shuf)return;if(!S.topics.length)return msg("Add some topics first");let pool=S.set.norep?S.topics.filter(t=>!S.used.includes(t)):S.topics.slice();if(!pool.length){S.used=[];pool=S.topics.slice();msg("All topics used, starting fresh")}
+const alt=pool.filter(t=>t!==cur.topic);if(alt.length)pool=alt;const w=pool[Math.floor(Math.random()*pool.length)];if(re)cur.rr++;
+$("pk").disabled=$("rr").disabled=$("acc").disabled=true;$("tp").className="topic shuf";const t0=Date.now();
+shuf=setInterval(()=>{if(Date.now()-t0<2000){$("tp").textContent=S.topics[Math.floor(Math.random()*S.topics.length)]}else{clearInterval(shuf);shuf=null;cur.topic=w;$("tp").textContent=w;$("tp").className="topic pop";$("pk").disabled=false;$("pk").textContent="Pick again";$("acc").disabled=false;rrU();beep()}},80)}
+$("pk").onclick=()=>pick(false);$("rr").onclick=()=>pick(true);
+$("acc").onclick=()=>{if(!S.used.includes(cur.topic))S.used.push(cur.topic);sv();$("notes").value="";startPrep()};
+/* presets */
+function presets(el,list,onPick){el.innerHTML=list.map(s=>`<button class="pill" data-s="${s}">${s<60?s+"s":s/60+" min"}</button>`).join("")+`<input type="number" min="0" placeholder="min" aria-label="Custom minutes" style="width:70px;flex:0 0 70px" data-c="m"><input type="number" min="0" max="59" placeholder="sec" aria-label="Custom seconds" style="width:70px;flex:0 0 70px" data-c="s"><button class="g" data-set="1">Set</button>`;
+el.onclick=e=>{const b=e.target;if(b.dataset.s)onPick(+b.dataset.s);if(b.dataset.set){const m=+el.querySelector('[data-c="m"]').value||0,s=+el.querySelector('[data-c="s"]').value||0;if(m*60+s>0)onPick(m*60+s);else msg("Enter a length first")}}}
+/* prep */
+const TIPS=["Pick 2 to 3 main points","Start with a hook","Plan a closing line","Think of one example or story","Answer the topic in one sentence first","Decide how you will transition between points"];let tipI=0,tipT=null;
+function startPrep(){show(3);wl(true);$("ptopic").textContent=cur.topic;$("res").hidden=true;$("resb").hidden=!R.res&&!S.set.res;if(!S.set.res)$("resb").hidden=true;else $("resb").hidden=false;runPrep(R.pre);presets($("ppre"),[30,60,120,300,600,900],s=>{R.pre=s;runPrep(s)})}
+function runPrep(s){pT&&pT.stop();$("pp").textContent="Pause";pT=Timer(s,(l,t)=>{const f=Math.max(0,l)/t;$("pt").textContent=fmt(l/1000);$("pr").style.strokeDashoffset=565.5*(1-f);const c=f<=.1?"var(--rd)":f<=.25?"var(--am)":"var(--ac)";$("pr").style.stroke=c;$("pt").style.color=f<=.25?c:""},()=>endPrep(true))}
+$("pp").onclick=()=>{if(!pT)return;if(pT.paused()){pT.resume();$("pp").textContent="Pause";$("pstate").textContent="prep time"}else{pT.pause();$("pp").textContent="Resume";$("pstate").textContent="paused"}};
+$("p1").onclick=()=>pT&&pT.add(60000);$("psk").onclick=()=>endPrep(false);
+function endPrep(auto){if(!pT)return;cur.prepUsed=Math.round((pT.total()-Math.max(0,pT.left()))/1000);pT.stop();pT=null;cur.notes=$("notes").value;clearInterval(tipT);if(auto)beep(2);initSpeech()}
+$("tipb").onclick=()=>{const t=$("tips");t.hidden=!t.hidden;clearInterval(tipT);if(!t.hidden){const u=()=>{t.textContent="Tip: "+TIPS[tipI++%TIPS.length]};u();tipT=setInterval(u,7000)}};
+$("resb").onclick=async()=>{const r=$("res");r.hidden=false;r.textContent="Cheat sheet (optional help, the real practice is in your head). Loading…";try{const s=await getSample();if(!s){r.textContent="Research helper isn’t available here.";return}const a=await s("Topic for an impromptu speech: "+cur.topic+"\nGive a short cheat sheet in plain text, no markdown: 5 key facts, 2 analogies, 1 counterargument, 1 possible story or example. Keep each item to one line.");r.textContent="Cheat sheet (optional help)\n\n"+a.text}catch(e){r.textContent="Couldn’t load the cheat sheet. Try again in a moment."}};
+/* speech */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function initSpeech(){show(4);$("stopic").textContent=cur.topic;$("spre").hidden=false;$("srun").hidden=true;$("cd").hidden=true;$("tr").value="";$("tr").readOnly=false;$("sn").textContent=cur.notes||"(no notes)";$("snotes").hidden=!!R.hide;
+presets($("sprs"),[60,120,180,300,420,600],s=>{R.spe=s;msg("Speech length: "+fmt(s))});$("micn").textContent=SR?"Your browser will ask for mic access so I can transcribe live. Audio isn’t stored.":"Live transcription isn’t supported here. You can type or paste your speech in the box below."}
+$("sst").onclick=()=>{$("spre").hidden=true;const c=$("cd");c.hidden=false;let n=3;c.textContent=n;beep();const i=setInterval(()=>{n--;if(n>0){c.textContent=n;beep()}else{clearInterval(i);c.hidden=true;beginSpeech()}},1000)};
+let w30=0,w10=0;
+function beginSpeech(){$("srun").hidden=false;w30=w10=0;$("sp").textContent="Pause";$("sover").textContent="";startRec();sT=Timer(R.spe,(l,t)=>{const el=(t-l)/1000;$("st").textContent=l>0?fmt(l/1000):"+"+fmt(-l/1000);$("st").style.color=l<=0?"var(--rd)":l<=10000?"var(--rd)":l<=30000?"var(--am)":"";$("sover").textContent=l<=0?"Overtime: keep going or finish":"";$("pace").style.width=Math.min(100,el/(t/1000)*100)+"%";
+if(l<=30000&&l>0&&!w30){w30=1;beep();$("st").parentNode.classList.add("flash")}if(l<=10000&&l>0&&!w10){w10=1;beep(2)}if(l<=0&&!sT._o){sT._o=1;beep(2)}
+const wc=words($("tr").value);$("wc").textContent=wc;$("wpm").textContent=el>5?Math.round(wc/(el/60)):0},null)}
+function startRec(){$("recs").textContent="";$("recd").innerHTML="";if(!SR){$("recs").textContent="Typing mode (no live transcription)";return}
+try{rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=navigator.language||"en-US";let base="";rec.onstart=()=>{recOn=true;$("recd").innerHTML='<span class="rec"></span>';$("recs").textContent="Recording"};
+rec.onresult=e=>{let fin="",int="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+" ";else int+=t}if(fin)$("tr").value=($("tr").value+" "+fin).replace(/\s+/g," ").trim();$("recs").textContent=int?"…"+int.slice(-40):"Recording"};
+rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed"){recOn=false;$("recd").innerHTML="";$("recs").innerHTML='<span class="err">Mic blocked. Type or paste your speech instead.</span>'}};
+rec.onend=()=>{if(recOn&&sT&&!sT.paused())try{rec.start()}catch(e){}};rec.start()}catch(e){$("recs").textContent="Mic unavailable. Type or paste instead."}}
+function stopRec(){recOn=false;$("recd").innerHTML="";try{rec&&rec.stop()}catch(e){}rec=null}
+$("sp").onclick=()=>{if(!sT)return;if(sT.paused()){sT.resume();$("sp").textContent="Pause";startRec()}else{sT.pause();stopRec();$("sp").textContent="Resume"}};
+$("srs").onclick=()=>{sT&&sT.stop();sT=null;stopRec();initSpeech()};
+$("sfin").onclick=()=>{if(!sT)return;const el=(sT.total()-sT.left())/1000;cur.el=Math.round(el);cur.over=Math.max(0,Math.round(el-R.spe));sT.stop();sT=null;stopRec();wl(false);cur.setSpeech=R.spe;$("tr2").value=$("tr").value;stats();$("rep").innerHTML="";$("acts").hidden=true;$("ferr").textContent="";report=null;saved=false;$("svh").textContent="Save to history";show(5)};
+function stats(){const wc=words($("tr2").value);$("stats").textContent=wc+" words · "+(cur.el>5?Math.round(wc/(cur.el/60)):0)+" words/min · spoke "+fmt(cur.el||0)+" of "+fmt(cur.setSpeech||0)+(cur.over?" (overtime "+fmt(cur.over)+")":"")}
+$("tr2").oninput=stats;
+/* feedback */
+const CATS={structure_and_organization:"Structure",content_and_depth:"Content & depth",clarity_and_word_choice:"Clarity & words",delivery_and_pacing:"Delivery & pacing",engagement_and_hook:"Engagement & hook",conclusion_and_takeaway:"Conclusion",time_management:"Time management"};
+function fillers(t){const o={};[["um","\\bum+\\b"],["uh","\\buh+\\b"],["like","\\blike\\b"],["you know","\\byou know\\b"],["basically","\\bbasically\\b"],["actually","\\bactually\\b"],["i mean","\\bi mean\\b"],["kind of","\\bkind of\\b"],["sort of","\\bsort of\\b"],["so","\\bso\\b"]].forEach(([k,r])=>{const n=(t.match(new RegExp(r,"gi"))||[]).length;if(n)o[k]=n});return o}
+async function feedback(){const t=$("tr2").value.trim(),wc=words(t);$("ferr").textContent="";if(wc<20)return $("ferr").textContent="That’s only "+wc+" words. Speak or type at least 20 words so the coach has something to judge.";
+const b=$("fb");b.disabled=true;b.textContent="Coach is reading…";
+const d={topic:cur.topic,transcript:t,prep_notes:cur.notes||"(none)",prep_time_used_seconds:cur.prepUsed||0,speech_length_set_seconds:cur.setSpeech||0,actual_speech_seconds:cur.el||0,overtime_seconds:cur.over||0,word_count:wc,words_per_minute:cur.el>5?Math.round(wc/(cur.el/60)):0,detected_fillers:fillers(t),speech_style:S.set.style,speaker_level:S.set.level,strictness:S.set.strict};
+const P='You are a tough but encouraging speech coach for impromptu speaking. Return ONLY valid JSON, no markdown fences, no preamble, in exactly this shape: {"overall_score":0-100,"category_scores":{"structure_and_organization":0-100,"content_and_depth":0-100,"clarity_and_word_choice":0-100,"delivery_and_pacing":0-100,"engagement_and_hook":0-100,"conclusion_and_takeaway":0-100,"time_management":0-100},"summary":"2-3 sentence honest overview","strengths":["specific thing done well, with a quote or example from the transcript"],"weaknesses":["specific problem, with a quote or example"],"filler_words":{"total":n,"breakdown":{"um":n}},"best_moment":"","weakest_moment":"the weakest part and why","how_to_improve":["step 1","step 2","step 3"],"rewrite_example":"take one weak part of the speech and show a stronger version","next_drill":"one specific exercise"}. Scoring: be honest and calibrated, not inflated. 50 is average, 70 solid, 85+ excellent and rare. Penalize rambling, no structure, no clear opening or closing, off-topic content, heavy filler use, big time misses. Reward a clear hook, 2 to 3 supported points, examples, smooth transitions, a memorable close. Judge against the requested speech style, speaker level and strictness (Gentle = kind, Balanced = fair, Brutal = ruthless). Judge how the prep notes were used. Always quote specifics from the actual speech. The transcript may be imperfect speech-to-text, so do not penalize punctuation. Session data:\n'+JSON.stringify(d);
+try{const s=await getSample();if(!s)throw 0;const r=await s(P,{cache:false});let x=r.text.replace(/```json|```/g,"").trim();const a=x.indexOf("{"),z=x.lastIndexOf("}");report=JSON.parse(x.slice(a,z+1));if(typeof report.overall_score!="number"||!report.category_scores)throw 0;cur.tr=t;cur.fin=d.detected_fillers;rRep(report)}catch(e){$("ferr").innerHTML='Couldn’t get feedback just now. <button class="g" id="rt">Try again</button>';$("rt").onclick=feedback}b.disabled=false;b.textContent="Get my feedback"}
+$("fb").onclick=feedback;
+const col=v=>v<50?"var(--rd)":v<70?"var(--am)":v<85?"var(--ok)":"var(--ac)";
+function lst(a){return"<ul>"+(a||[]).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>"}
+function rRep(r){const o=Math.round(r.overall_score),f=r.filler_words||{};
+$("rep").innerHTML=`<div class="card" style="text-align:center"><div class="dial"><svg viewBox="0 0 160 160" width="200" height="200"><circle cx="80" cy="80" r="70" stroke="var(--bd)"/><circle id="dc" cx="80" cy="80" r="70" stroke="${col(o)}" stroke-dasharray="439.8" stroke-dashoffset="439.8"/></svg><b id="dn">0</b></div><p>${esc(r.summary||"")}</p></div>
+<div class="card"><b>Category scores</b>${Object.entries(CATS).map(([k,l])=>{const v=Math.round(+(r.category_scores||{})[k]||0);return`<div class="cat"><div><span>${l}</span><span>${v}</span></div><div class="bar"><i data-w="${v}" style="width:0;background:${col(v)}"></i></div></div>`}).join("")}</div>
+<details open><summary>Strengths</summary>${lst(r.strengths)}</details><details open><summary>Weaknesses</summary>${lst(r.weaknesses)}</details><details open><summary>How to improve</summary>${lst(r.how_to_improve)}</details>
+<details><summary>Filler words (${+f.total||0})</summary><p>${esc(Object.entries(f.breakdown||{}).map(([k,v])=>k+": "+v).join(", ")||"None detected")}</p></details>
+<div class="card"><b>Best moment</b><p>${esc(r.best_moment||"")}</p><b>Weakest moment</b><p>${esc(r.weakest_moment||"")}</p><b>Stronger version</b><div class="hl">${esc(r.rewrite_example||"")}</div><b>Next drill</b><p>${esc(r.next_drill||"")}</p></div>`;
+$("acts").hidden=false;requestAnimationFrame(()=>setTimeout(()=>{$("dc").style.strokeDashoffset=439.8*(1-o/100);document.querySelectorAll("#rep .bar i").forEach(i=>i.style.width=i.dataset.w+"%");let n=0;const iv=setInterval(()=>{n=Math.min(o,n+Math.max(1,Math.round(o/40)));$("dn").textContent=n;if(n>=o)clearInterval(iv)},30)},50));$("rep").scrollIntoView({behavior:"smooth"})}
+$("again").onclick=()=>{cur={topic:"",notes:"",rr:0};R=cfg();$("tp").textContent="Ready?";$("tp").className="topic";$("pk").textContent="Pick my topic";$("acc").disabled=true;rrU();show(2);pick(false)};
+$("same").onclick=()=>{cur.rr=0;R=cfg();cur.notes="";$("notes").value="";startPrep()};
+$("cp").onclick=async()=>{const r=report;if(!r)return;const t=`Impromptu report: ${cur.topic}\nScore: ${r.overall_score}/100\n${r.summary}\n\nStrengths:\n- ${(r.strengths||[]).join("\n- ")}\n\nWeaknesses:\n- ${(r.weaknesses||[]).join("\n- ")}\n\nHow to improve:\n- ${(r.how_to_improve||[]).join("\n- ")}\n\nNext drill: ${r.next_drill}`;try{await navigator.clipboard.writeText(t);msg("Report copied")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");msg("Report copied")}catch(x){msg("Couldn’t copy. Select the text manually.")}a.remove()}};
+$("svh").onclick=()=>{if(!report||saved)return msg("Already saved");S.hist.unshift({id:Date.now(),date:new Date().toISOString(),topic:cur.topic,score:Math.round(report.overall_score),cats:report.category_scores,transcript:cur.tr||$("tr2").value,report});S.hist=S.hist.slice(0,200);sv();saved=true;$("svh").textContent="Saved ✓";msg("Saved to history")};
+/* history */
+const day=d=>{const x=new Date(d);return x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate()};
+function rH(){const h=S.hist;$("hs").textContent=h.length;const days=new Set(h.map(x=>day(x.date)));let k=0,d=new Date();if(!days.has(day(d)))d.setDate(d.getDate()-1);while(days.has(day(d))){k++;d.setDate(d.getDate()-1)}$("hk").textContent=k;
+const p=h.slice(0,30).reverse();if(p.length<2)$("chart").innerHTML="<b>Score over time</b><p class='mu'>Save at least 2 sessions to see your trend.</p>";else{const W=300,H=120,pts=p.map((x,i)=>[10+i*(W-20)/(p.length-1),H-10-x.score/100*(H-20)]);$("chart").innerHTML='<b>Score over time</b><svg viewBox="0 0 300 120" style="width:100%"><polyline fill="none" stroke="var(--ac)" stroke-width="3" points="'+pts.map(q=>q.join(",")).join(" ")+'"/>'+pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="var(--ac)"/>`).join("")+"</svg>"}
+$("avgs").innerHTML=h.length?Object.entries(CATS).map(([c,l])=>{const v=Math.round(h.reduce((a,x)=>a+(+(x.cats||{})[c]||0),0)/h.length);return`<div class="cat"><div><span>${l}</span><span>${v}</span></div><div class="bar"><i style="width:${v}%;background:${col(v)}"></i></div></div>`}).join(""):"<p class='mu'>No sessions yet.</p>";
+$("hl").innerHTML=h.length?h.map((x,i)=>`<div class="row"><button class="g" style="flex:1;text-align:left" data-v="${i}"><b style="color:${col(x.score)}">${x.score}</b> · ${esc(x.topic)} <span class="mu">${new Date(x.date).toLocaleDateString()}</span></button><button class="d" style="flex:0 0 auto" data-x="${i}" aria-label="Delete session">✕</button></div>`).join(""):"<p class='mu'>Nothing saved yet.</p>"}
+$("hl").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.x!=null){S.hist.splice(+b.dataset.x,1);sv();rH()}else if(b.dataset.v!=null){const x=S.hist[+b.dataset.v];cur={topic:x.topic,tr:x.transcript};report=x.report;saved=true;$("tr2").value=x.transcript;$("stats").textContent="Saved session";$("ferr").textContent="";rRep(x.report);$("svh").textContent="Saved ✓";show(5)}};
+$("hclr").onclick=e=>conf(e.target,()=>{S.hist=[];sv();rH()});$("nh").onclick=()=>{rH();show("h")};$("hb").onclick=()=>show(last);
+/* settings */
+function rS(){$("prm").value=Math.floor(S.set.pre/60);$("prs").value=S.set.pre%60;$("spm").value=Math.floor(S.set.spe/60);$("sps").value=S.set.spe%60;document.querySelectorAll("[data-k]").forEach(e=>{const v=S.set[e.dataset.k];if(e.type=="checkbox")e.checked=!!v;else e.value=v})}
+$("sets").onchange=e=>{const t=e.target,k=t.dataset.k;if(k)S.set[k]=t.type=="checkbox"?(t.checked?1:0):t.type=="number"?Math.max(0,+t.value||0):t.value;else{S.set.pre=Math.max(5,(+$("prm").value||0)*60+(+$("prs").value||0));S.set.spe=Math.max(10,(+$("spm").value||0)*60+(+$("sps").value||0))}sv();rT()};
+$("ns").onclick=()=>{rS();show("t")};$("tb").onclick=()=>{R=Object.assign(R,{});show(last)};
+ld();rT();rModes();show(1);
+</script></body></html>
